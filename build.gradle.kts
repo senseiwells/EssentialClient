@@ -17,8 +17,8 @@ repositories {
     maven("https://maven.terraformersmc.com/")
     maven("https://maven.isxander.dev/releases")
     maven("https://maven.supersanta.me/snapshots")
-    maven("https://api.modrinth.com/maven")
-    maven("https://jitpack.io")
+    maven("https://maven.caffeinemc.net/releases")
+    maven("https://masa.dy.fi/maven")
     maven("https://pkgs.dev.azure.com/djtheredstoner/DevAuth/_packaging/public/maven/v1")
     mavenLocal()
 }
