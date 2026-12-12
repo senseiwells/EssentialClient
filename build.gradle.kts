@@ -23,7 +23,7 @@ repositories {
     mavenLocal()
 }
 
-val modVersion = "2.9.0"
+val modVersion = "2.9.1"
 val releaseVersion = "${modVersion}+${libs.versions.minecraft.get()}"
 version = releaseVersion
 group = "me.senseiwells"
@@ -80,7 +80,7 @@ tasks {
     publishMods {
         file = jar.get().archiveFile
         changelog = """
-        - Update to 26.4
+        - Add Arabic translations (thanks A-AL-ANAZI)
         """.trimIndent()
         type = STABLE
         modLoaders.add("fabric")
