@@ -20,7 +20,7 @@ public class PauseScreenMixin extends Screen {
 		method = "extractRenderState",
 		at = @At("TAIL")
 	)
-	private void extractPlayTimeState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+	private void extractPlayTimeState(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 		DisplayStartTime.onExtractRenderState(graphics, this.font);
 	}
 }

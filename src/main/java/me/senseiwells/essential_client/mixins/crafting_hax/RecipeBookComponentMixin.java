@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(RecipeBookComponent.class)
 public class RecipeBookComponentMixin<T extends RecipeBookMenu> {
@@ -30,7 +30,7 @@ public class RecipeBookComponentMixin<T extends RecipeBookMenu> {
         RecipeCollection recipeCollection,
         RecipeDisplayId recipe,
         boolean useMaxItems,
-        CallbackInfoReturnable<Boolean> cir
+        CallbackInfo ci
     ) {
         if (EssentialClientConfig.getInstance().getCraftingHax() && this.minecraft.hasControlDown()) {
             int containerId = this.menu.containerId;

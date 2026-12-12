@@ -23,7 +23,7 @@ repositories {
     mavenLocal()
 }
 
-val modVersion = "2.8.0"
+val modVersion = "2.9.0"
 val releaseVersion = "${modVersion}+${libs.versions.minecraft.get()}"
 version = releaseVersion
 group = "me.senseiwells"
@@ -41,8 +41,9 @@ dependencies {
     compileOnly(libs.mod.menu)
     compileOnly(libs.carpet)
     compileOnly(libs.chunk.debug)
-    localRuntime(compileOnly(libs.sodium.get())!!)
+    compileOnly(libs.sodium)
 
+    localRuntime(libs.sodium)
     localRuntime(libs.dev.auth)
 }
 
@@ -79,7 +80,7 @@ tasks {
     publishMods {
         file = jar.get().archiveFile
         changelog = """
-        - Update to 26.3
+        - Update to 26.4
         """.trimIndent()
         type = STABLE
         modLoaders.add("fabric")

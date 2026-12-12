@@ -11,12 +11,14 @@ import me.senseiwells.essential_client.features.HighlightLiquids;
 import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidRenderer;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Brightness;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import org.joml.Vector3fc;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -35,9 +37,6 @@ public abstract class FluidRendererMixin {
 	private static boolean isFaceOccludedBySelf(BlockState state, Direction direction) {
 		return false;
 	}
-
-	@Shadow
-	protected abstract void vertex(VertexConsumer builder, float x, float y, float z, int color, float u, float v, int lightCoords);
 
 	@Inject(
 		method = "tesselate",
@@ -94,22 +93,24 @@ public abstract class FluidRendererMixin {
 		method = "tesselate",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/client/renderer/block/FluidRenderer;addFace(Lcom/mojang/blaze3d/vertex/VertexConsumer;FFFFFFFFFFFFFFFFFFFFIIZ)V"
+			target = "Lnet/minecraft/client/renderer/block/FluidRenderer;addFace(Lnet/minecraft/client/renderer/chunk/ChunkSectionLayer;Lnet/minecraft/client/renderer/block/FluidRenderer$Output;FFFLorg/joml/Vector3fc;FFLorg/joml/Vector3fc;FFLorg/joml/Vector3fc;FFLorg/joml/Vector3fc;FFIIILnet/minecraft/core/Direction;Z)V"
 		)
 	)
 	private void renderFluidAndHighlight(
 		FluidRenderer instance,
-		VertexConsumer builder,
-		float x0, float y0, float z0,
+		ChunkSectionLayer layer,
+		FluidRenderer.Output output,
+		float fx, float fy, float fz,
+		Vector3fc x0,
 		float u0, float v0,
-		float x1, float y1, float z1,
+		Vector3fc x1,
 		float u1, float v1,
-		float x2, float y2, float z2,
+		Vector3fc x2,
 		float u2, float v2,
-		float x3, float y3, float z3,
+		Vector3fc x3,
 		float u3, float v3,
-		int color,
-		int lightCoords,
+		int color, int brightness, int lightCoords,
+		Direction faceDir,
 		boolean addBackFace,
 		Operation<Void> original,
 		@Share("shouldRenderFluid") LocalBooleanRef shouldRenderFluid,
@@ -117,19 +118,14 @@ public abstract class FluidRendererMixin {
 	) {
 		if (shouldRenderFluid.get()) {
 			original.call(
-				instance,
-				builder,
-				x0, y0, z0,
-				u0, v0,
-				x1, y1, z1,
-				u1, v1,
-				x2, y2, z2,
-				u2, v2,
-				x3, y3, z3,
-				u3, v3,
-				color,
-				lightCoords,
-				addBackFace
+				instance, layer, output,
+				fx, fy, fz,
+				x0, u0, v0,
+				x1, u1, v1,
+				x2, u2, v2,
+				x3, u3, v3,
+				color, brightness, lightCoords,
+				faceDir, addBackFace
 			);
 		}
 
@@ -137,16 +133,17 @@ public abstract class FluidRendererMixin {
 			int light = Brightness.FULL_BRIGHT.pack();
 			UVPair[] uvs = HighlightLiquids.getSpriteUVs();
 			int highlight = 0xFFFFFFFF;
-			this.vertex(builder, x0, y0, z0, highlight, uvs[0].u(), uvs[0].v(), light);
-			this.vertex(builder, x1, y1, z1, highlight, uvs[1].u(), uvs[1].v(), light);
-			this.vertex(builder, x2, y2, z2, highlight, uvs[2].u(), uvs[2].v(), light);
-			this.vertex(builder, x3, y3, z3, highlight, uvs[3].u(), uvs[3].v(), light);
-			if (addBackFace) {
-				this.vertex(builder, x3, y3, z3, highlight, uvs[3].u(), uvs[3].v(), light);
-				this.vertex(builder, x2, y2, z2, highlight, uvs[2].u(), uvs[2].v(), light);
-				this.vertex(builder, x1, y1, z1, highlight, uvs[1].u(), uvs[1].v(), light);
-				this.vertex(builder, x0, y0, z0, highlight, uvs[0].u(), uvs[0].v(), light);
-			}
+			int unshaded = 0xFF;
+			original.call(
+				instance, layer, output,
+				fx, fy, fz,
+				x0, uvs[0].u(), uvs[0].v(),
+				x1, uvs[1].u(), uvs[1].v(),
+				x2, uvs[2].u(), uvs[2].v(),
+				x3, uvs[3].u(), uvs[3].v(),
+				highlight, unshaded, light,
+				faceDir, addBackFace
+			);
 		}
 	}
 

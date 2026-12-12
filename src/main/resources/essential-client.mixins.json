@@ -41,6 +41,7 @@
     "defaultRequire": 1
   },
   "mixins": [
+    "carpet_client.CommandBoxAccessor",
     "creative_walk_speed.PlayerMixin",
     "custom_time_out.ConnectionMixin",
     "disable_hand_swinging.LivingEntityMixin",

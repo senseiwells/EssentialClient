@@ -130,7 +130,7 @@ object CarpetRulesDatabase {
 
     @OptIn(ExperimentalSerializationApi::class)
     private fun writeCarpetRules(rules: List<CarpetRuleData>) {
-        runCatching {
+        val _ = runCatching {
             cache.outputStream().use { stream ->
                 json.encodeToStream(rules, stream)
             }

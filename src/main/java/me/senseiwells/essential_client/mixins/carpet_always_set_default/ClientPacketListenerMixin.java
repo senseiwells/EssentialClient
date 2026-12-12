@@ -1,12 +1,12 @@
 package me.senseiwells.essential_client.mixins.carpet_always_set_default;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.context.ParsedCommandNode;
 import me.senseiwells.essential_client.EssentialClient;
 import me.senseiwells.essential_client.EssentialClientConfig;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.SuggestionBox;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,19 +21,16 @@ public abstract class ClientPacketListenerMixin {
 		method = {"sendCommand"},
 		at = @At(
 			value = "INVOKE",
-			target = "Lcom/mojang/brigadier/CommandDispatcher;parse(Ljava/lang/String;Ljava/lang/Object;)Lcom/mojang/brigadier/ParseResults;",
+			target = "Lnet/minecraft/commands/SuggestionBox;parse(Ljava/lang/String;Lnet/minecraft/commands/suggestions/SuggestionContext;)Lnet/minecraft/commands/SuggestionBox$Result;",
 			remap = false
 		)
 	)
-	private ParseResults<SharedSuggestionProvider> onSendCommand(
-		ParseResults<SharedSuggestionProvider> original,
-		String command
-	) {
+	private SuggestionBox.Result onSendCommand(SuggestionBox.Result original, String command) {
 		if (!EssentialClientConfig.getInstance().getCarpetAlwaysSetDefault()) {
 			return original;
 		}
 
-		List<ParsedCommandNode<SharedSuggestionProvider>> nodes = original.getContext().getNodes();
+		List<ParsedCommandNode<SuggestionContext>> nodes = original.parseResults().getContext().getNodes();
 		if (nodes.size() == 3) {
 			String root = nodes.get(0).getRange().get(command);
 			String ruleName = nodes.get(1).getRange().get(command);

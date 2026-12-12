@@ -44,6 +44,10 @@ import java.util.Arrays;
 public abstract class DefaultFluidRenderMixin {
 	@Unique private final ModelQuadViewMutable highlightQuad = new ModelQuad();
 
+	@Unique private final float[] fluidBrightness = new float[4];
+
+	@Unique private final int[] fluidQuadColors = new int[4];
+
 	@Shadow(remap = false) @Final private float[] brightness;
 
 	@Shadow(remap = false) @Final private int[] quadColors;
@@ -111,7 +115,7 @@ public abstract class DefaultFluidRenderMixin {
 		Operation<Boolean> original,
 		@Share("shouldRenderHighlight") LocalBooleanRef shouldRenderHighlight
 	) {
-		if (!shouldRenderHighlight.get()) {
+		if (facing.getAxis().isVertical() || !shouldRenderHighlight.get()) {
 			return original.call(instance, view, selfPos, facing, fluid);
 		}
 		return true;
@@ -170,11 +174,16 @@ public abstract class DefaultFluidRenderMixin {
 			original.call(instance, builder, collector, material, offset, quad, facing, flip);
 		}
 		if (shouldRenderHighlightFace.get()) {
+			System.arraycopy(this.brightness, 0, this.fluidBrightness, 0, 4);
+			System.arraycopy(this.quadColors, 0, this.fluidQuadColors, 0, 4);
 			Arrays.fill(this.brightness, 1.0F);
-			Arrays.fill(this.quadColors, 0xFFFFFFFF);
+			// Above 0.99 alpha OIT treats the quad as opaque
+			Arrays.fill(this.quadColors, ColorABGR.withAlpha(0xFFFFFFFF, 0.98F));
 			this.writeQuad(
 				builder, collector, material, offset, this.highlightQuad, facing, flip
 			);
+			System.arraycopy(this.fluidBrightness, 0, this.brightness, 0, 4);
+			System.arraycopy(this.fluidQuadColors, 0, this.quadColors, 0, 4);
 		}
 	}
 
@@ -203,7 +212,7 @@ public abstract class DefaultFluidRenderMixin {
 		@Share("shouldRenderHighlightFace") LocalBooleanRef shouldRenderHighlightFace
 	) {
 		FluidState neighbor = level.getFluidState(blockPos.relative(dir));
-		boolean isNeighborSameFluid = neighbor.getType().isSame(fluidState.getType());
+		boolean isNeighborSameFluid = neighbor.is(fluidState.getType());
 		shouldRenderFluid.set(!isNeighborSameFluid);
 		shouldRenderHighlightFace.set(
 			shouldRenderHighlight.get() && (isNeighborSameFluid || neighbor.is(Fluids.EMPTY)) && !neighbor.isSource()

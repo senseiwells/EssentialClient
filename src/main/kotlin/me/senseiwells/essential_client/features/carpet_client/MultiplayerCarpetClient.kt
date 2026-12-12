@@ -9,12 +9,14 @@ import me.senseiwells.essential_client.features.carpet_client.database.CarpetRul
 import me.senseiwells.essential_client.features.carpet_client.database.CarpetRuleDataRegistry
 import me.senseiwells.essential_client.features.carpet_client.database.CarpetRulesDatabase
 import me.senseiwells.essential_client.features.carpet_client.yacl.CarpetOption
+import me.senseiwells.essential_client.mixins.carpet_client.CommandBoxAccessor
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientPacketListener
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import kotlin.jvm.optionals.getOrNull
 
+@Suppress("UNCHECKED_CAST")
 class MultiplayerCarpetClient(
     private val connection: ClientPacketListener
 ): CarpetClient() {
@@ -59,7 +61,7 @@ class MultiplayerCarpetClient(
         val initialized = this::registries.isInitialized
         val registries = if (initialized) this.registries else CarpetRulesDatabase.registries
 
-        for ((mod, rules) in registries) {
+        for ([mod, rules] in registries) {
             val category = ConfigCategory.createBuilder()
             category.name(Component.literal(mod))
 
@@ -72,7 +74,8 @@ class MultiplayerCarpetClient(
                 }
                 val connection = minecraft.connection
                 if (connection != null && initialized) {
-                    val hasCommand = connection.commands.root.getChild(rule.defaultManager) != null
+                    val dispatcher = (connection.commandSuggestions() as CommandBoxAccessor<*>).ec_getDispatcher()
+                    val hasCommand = dispatcher.root.getChild(rule.defaultManager) != null
                     builder.available(hasCommand)
                 } else {
                     builder.available(false)
@@ -94,7 +97,7 @@ class MultiplayerCarpetClient(
         }
 
         val registries = Object2ObjectLinkedOpenHashMap<String, CarpetRuleDataRegistry>()
-        for ((mod, builder) in map) {
+        for ([mod, builder] in map) {
             registries[mod] = builder.build()
         }
         this.registries = registries
